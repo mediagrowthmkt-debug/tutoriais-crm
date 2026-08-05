@@ -361,6 +361,7 @@
 const vids = [
   { id: "2d6c7059daa24395bf535e1397d0e127", title: "Gerenciando Leads pelo WhatsApp API", sub: "Conversas · Computador" },
   { id: "2ead5898063e4cdba28146ffbf17ced8", title: "WhatsApp não Oficial x WhatsApp API", sub: "Conversas · Computador" },
+  { id: "qk8cMZ99Sdk", prov: "yt", title: "Como criar mensagem de template no WhatsApp", sub: "Conversas · Computador" },
 ];
 
 let cur = 0;
@@ -392,6 +393,14 @@ vids.forEach((v, i) => {
 // Fetch all thumbnails via oEmbed
 Promise.all(vids.map(async (v, i) => {
   try {
+    if (v.prov === "yt") {
+      const staticUrl = `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
+      thumbCache[v.id] = staticUrl;
+      const icon = items[i].querySelector(".item-icon");
+      icon.classList.add("has-thumb");
+      icon.innerHTML = `<img src="${staticUrl}" alt=""><div class="play-tri"></div>`;
+      return;
+    }
     const r = await fetch(`https://www.loom.com/v1/oembed?url=https://www.loom.com/share/${v.id}`);
     const data = await r.json();
     if (data.thumbnail_url) {
@@ -411,7 +420,7 @@ function updateActive() {
 
 function load() {
   const v = vids[cur];
-  document.getElementById("frame").src = `https://www.loom.com/embed/${v.id}`;
+  document.getElementById("frame").src = v.prov === "yt" ? `https://www.youtube.com/embed/${v.id}?rel=0` : `https://www.loom.com/embed/${v.id}`;
   document.getElementById("ntitle").textContent = v.title;
   document.getElementById("nsub").textContent = v.sub;
   document.getElementById("bprev").disabled = cur === 0;
