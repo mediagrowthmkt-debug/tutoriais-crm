@@ -294,7 +294,7 @@
     </div>
     <div class="navrow">
       <button id="bprev" onclick="go(-1)" disabled>← Anterior</button>
-      <button id="bnext" onclick="go(1)" disabled>Próximo →</button>
+      <button id="bnext" onclick="go(1)">Próximo →</button>
     </div>
   </div>
 
@@ -307,6 +307,7 @@
 <script>
 const vids = [
   { id: "37e47ecf59fd420b89c4369b3d8cb48c", title: "Guia da Aba Contatos no CRM", sub: "Contatos · Computador" },
+  { yt: "CwaFzR4C-NA", title: "Adicionar um contato pelo celular (app)", sub: "Contatos · Celular" },
 ];
 
 let cur = 0;
@@ -332,11 +333,16 @@ vids.forEach((v, i) => {
 
 Promise.all(vids.map(async (v, i) => {
   try {
-    const r = await fetch(`https://www.loom.com/v1/oembed?url=https://www.loom.com/share/${v.id}`);
-    const data = await r.json();
-    if (data.thumbnail_url) {
-      const staticUrl = data.thumbnail_url.replace('.gif', '.jpg');
-      thumbCache[v.id] = staticUrl;
+    let staticUrl = null;
+    if (v.yt) {
+      staticUrl = `https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg`;
+    } else {
+      const r = await fetch(`https://www.loom.com/v1/oembed?url=https://www.loom.com/share/${v.id}`);
+      const data = await r.json();
+      if (data.thumbnail_url) staticUrl = data.thumbnail_url.replace('.gif', '.jpg');
+    }
+    if (staticUrl) {
+      thumbCache[v.id || v.yt] = staticUrl;
       const icon = items[i].querySelector(".item-icon");
       icon.classList.add("has-thumb");
       icon.innerHTML = `<img src="${staticUrl}" alt=""><div class="play-tri"></div>`;
@@ -350,7 +356,7 @@ function updateActive() {
 
 function load() {
   const v = vids[cur];
-  document.getElementById("frame").src = `https://www.loom.com/embed/${v.id}`;
+  document.getElementById("frame").src = v.yt ? `https://www.youtube.com/embed/${v.yt}` : `https://www.loom.com/embed/${v.id}`;
   document.getElementById("ntitle").textContent = v.title;
   document.getElementById("nsub").textContent = v.sub;
   document.getElementById("bprev").disabled = cur === 0;
